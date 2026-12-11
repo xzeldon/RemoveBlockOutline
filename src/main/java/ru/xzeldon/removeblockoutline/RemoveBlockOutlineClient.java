@@ -7,11 +7,15 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.xzeldon.removeblockoutline.config.RemoveBlockOutlineConfig;
 
 import java.io.IOException;
 
 public class RemoveBlockOutlineClient implements ClientModInitializer {
+    public static final Logger LOGGER = LoggerFactory.getLogger("removeblockoutline");
+
     private static KeyBinding toggleKeybind;
 
     public static RemoveBlockOutlineConfig CONFIG;
@@ -23,8 +27,8 @@ public class RemoveBlockOutlineClient implements ClientModInitializer {
         try {
             CONFIG.initialize();
         } catch (IOException e) {
-            RemoveBlockOutline.LOGGER.error("Failed to initialize configuration, default values will be used instead");
-            RemoveBlockOutline.LOGGER.error("", e);
+            LOGGER.error("Failed to initialize configuration, default values will be used instead");
+            LOGGER.error("", e);
         }
 
         toggleKeybind = KeyBindingHelper.registerKeyBinding(
@@ -40,16 +44,16 @@ public class RemoveBlockOutlineClient implements ClientModInitializer {
                     try {
                         CONFIG.save();
                     } catch (IOException e) {
-                        RemoveBlockOutline.LOGGER.error("Failed to save configuration");
-                        RemoveBlockOutline.LOGGER.error("", e);
+                        LOGGER.error("Failed to save configuration");
+                        LOGGER.error("", e);
                     }
                 } else {
                     CONFIG.setEnableBlockOutline(true);
                     try {
                         CONFIG.save();
                     } catch (IOException e) {
-                        RemoveBlockOutline.LOGGER.error("Failed to save configuration");
-                        RemoveBlockOutline.LOGGER.error("", e);
+                        LOGGER.error("Failed to save configuration");
+                        LOGGER.error("", e);
                     }
                 }
             }
