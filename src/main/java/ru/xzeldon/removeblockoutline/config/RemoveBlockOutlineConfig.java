@@ -1,6 +1,8 @@
 package ru.xzeldon.removeblockoutline.config;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -39,13 +41,17 @@ public class RemoveBlockOutlineConfig {
         }
 
         Properties properties = new Properties();
-        properties.load(Files.newInputStream(propertiesPath));
-        enableBlockOutline = !"true".equals(properties.getProperty("enableBlockOutline"));
+        try (InputStream in = Files.newInputStream(propertiesPath)) {
+            properties.load(in);
+        }
+        enableBlockOutline = "true".equals(properties.getProperty("enableBlockOutline"));
     }
 
     public void save() throws IOException {
         Properties properties = new Properties();
         properties.setProperty("enableBlockOutline", enableBlockOutline ? "true" : "false");
-        properties.store(Files.newOutputStream(propertiesPath), COMMENT);
+        try (OutputStream out = Files.newOutputStream(propertiesPath)) {
+            properties.store(out, COMMENT);
+        }
     }
 }
