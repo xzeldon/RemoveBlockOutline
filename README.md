@@ -2,8 +2,8 @@
 
 RemoveBlockOutline is a client-side Fabric mod. It hides the outline that Minecraft draws around the block you look at.
 
-![Screenshot with the block outline hidden](https://i.imgur.com/jTeW1nQ.jpg)
-![Screenshot with the block outline shown](https://i.imgur.com/znVbxXC.jpg)
+![Screenshot 1](https://i.imgur.com/jTeW1nQ.jpg)
+![Screenshot 2](https://i.imgur.com/znVbxXC.jpg)
 
 The idea comes from [Remove Mouseover Highlight Mod](https://www.curseforge.com/minecraft/mc-mods/remove-mouseover-highlight). That mod is for Forge, and this mod is for Fabric.
 
