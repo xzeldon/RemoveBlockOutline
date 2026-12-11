@@ -1,0 +1,13 @@
+mod.id = "removeblockoutline"
+
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.20.1"
+
+["1.21.1"]
+deps.fabric_api = "0.116.19+1.21.1"
+# Lowest Fabric Loader the jar declares in fabric.mod.json
+deps.min_fabric_loader = "0.15.11"
+
+["26.4"]
+deps.fabric_api = "0.169.3+26.4"
+deps.min_fabric_loader = "0.20.0"
