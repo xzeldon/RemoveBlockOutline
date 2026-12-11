@@ -16,7 +16,7 @@
   "license": "MIT",
   "icon": "assets/removeblockoutline/icon.png",
 
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "main": [
       "ru.xzeldon.removeblockoutline.RemoveBlockOutline"
@@ -32,11 +32,8 @@
 
   "depends": {
     "fabricloader": ">=0.16.2",
-    "fabric": "*",
+    "fabric-api": "*",
     "minecraft": "~1.21.1",
     "java": ">=21"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }
