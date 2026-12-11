@@ -21,7 +21,8 @@ main() {
 	done
 
 	local -a cmd
-	if [[ ${EVENT_NAME:?EVENT_NAME is required} == push ]]; then
+	# A rerun of a tag release that failed midway finds the release already created.
+	if [[ ${EVENT_NAME:?EVENT_NAME is required} == push ]] && ! gh release view "$tag" >/dev/null 2>&1; then
 		cmd=(gh release create "$tag" "${jars[@]}" --title "$tag" --notes-file "${RUNNER_TEMP:?RUNNER_TEMP is required}/release-notes.md" --verify-tag)
 	else
 		cmd=(gh release upload "$tag" "${jars[@]}" --clobber)
