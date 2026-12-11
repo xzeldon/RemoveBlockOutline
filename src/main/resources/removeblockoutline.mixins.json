@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.xzeldon.removeblockoutline.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+  ],
+  "client": [
+    "RemoveBlockOutlineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

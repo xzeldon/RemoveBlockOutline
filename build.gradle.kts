@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("com.modrinth.minotaur")
@@ -14,6 +17,9 @@ val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     else -> JavaVersion.VERSION_21
 }
+
+// Must match the Stonecutter condition in RemoveBlockOutlineMixin
+val outlineMixin = sc.current.version == "1.21.9"
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
@@ -50,6 +56,20 @@ tasks {
         )
         inputs.properties(props)
         filesMatching("fabric.mod.json") { expand(props) }
+
+        val mixinConfig = "$modId.mixins.json"
+        inputs.property("outline_mixin", outlineMixin)
+        if (outlineMixin) {
+            val modJson = destinationDir.resolve("fabric.mod.json")
+            doLast {
+                @Suppress("UNCHECKED_CAST")
+                val json = JsonSlurper().parse(modJson) as MutableMap<String, Any>
+                json["mixins"] = listOf(mixinConfig)
+                modJson.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)))
+            }
+        } else {
+            exclude(mixinConfig)
+        }
     }
 
     withType<Jar> {
