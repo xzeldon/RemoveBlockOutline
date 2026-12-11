@@ -43,7 +43,10 @@ jobs:
 
       - name: List supported Minecraft versions
         id: supported
-        run: echo "all=$(./gradlew -q printMinecraftVersions -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64)" >> "$GITHUB_OUTPUT"
+        # The assignment makes the step fail when Gradle fails; echo "$(...)" hides the exit code.
+        run: |
+          versions=$(./gradlew -q --stacktrace printMinecraftVersions -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64)
+          echo "all=$versions" >> "$GITHUB_OUTPUT"
 
       - name: Plan release
         id: plan

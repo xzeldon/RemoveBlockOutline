@@ -21,9 +21,9 @@ main() {
 		publish_tasks+=(":$v:modrinth")
 	done
 
-	./gradlew "${build_tasks[@]}" \
+	./gradlew --stacktrace "${build_tasks[@]}" \
 		-Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
-	./gradlew "${publish_tasks[@]}" \
+	./gradlew --stacktrace "${publish_tasks[@]}" \
 		-Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64 \
 		-Pchangelog_file="$notes_file" \
 		-Pmodrinth_dry_run="$dry_run"
