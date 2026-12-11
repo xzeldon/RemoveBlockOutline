@@ -22,9 +22,6 @@
       "ru.xzeldon.removeblockoutline.RemoveBlockOutlineClient"
     ]
   },
-  "mixins": [
-    "removeblockoutline.mixins.json"
-  ],
 
   "depends": {
     "fabricloader": ">=0.16.2",
