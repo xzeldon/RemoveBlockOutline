@@ -1,0 +1,103 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      minecraft_versions:
+        description: Minecraft versions to publish, space-separated. Empty means all.
+        type: string
+        default: ''
+      dry_run:
+        description: Print the Modrinth payload and skip every upload.
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  # A tag run always publishes for real.
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: List supported Minecraft versions
+        id: supported
+        run: echo "all=$(./gradlew -q printMinecraftVersions -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64)" >> "$GITHUB_OUTPUT"
+
+      - name: Plan release
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REQUESTED_VERSIONS: ${{ inputs.minecraft_versions }}
+          ALL_VERSIONS: ${{ steps.supported.outputs.all }}
+        run: .github/scripts/plan-release.sh
+
+      - name: Generate notes with git-cliff
+        id: cliff
+        if: steps.plan.outputs.versions != ''
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: ${{ github.event_name == 'push' && '--current' || format('--unreleased --tag {0}', steps.plan.outputs.tag) }} --strip header
+        env:
+          OUTPUT: ${{ runner.temp }}/cliff-notes.md
+
+      - name: Prepare release notes
+        if: steps.plan.outputs.versions != ''
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          CLIFF_NOTES: ${{ steps.cliff.outputs.content }}
+        run: .github/scripts/release-notes.sh
+
+      - name: Build and publish to Modrinth
+        if: steps.plan.outputs.versions != ''
+        env:
+          VERSIONS: ${{ steps.plan.outputs.versions }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: .github/scripts/publish.sh
+
+      - name: Attach jars to the GitHub release
+        if: steps.plan.outputs.versions != ''
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          MOD_VERSION: ${{ steps.plan.outputs.mod_version }}
+          VERSIONS: ${{ steps.plan.outputs.versions }}
+        run: .github/scripts/github-release.sh
+
+      - name: Summary
+        if: always() && steps.plan.outcome == 'success'
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          VERSIONS: ${{ steps.plan.outputs.versions }}
+          SKIPPED: ${{ steps.plan.outputs.skipped }}
+        run: |
+          {
+            echo "## Release $TAG"
+            echo "- Dry run: $DRY_RUN"
+            echo "- Published: ${VERSIONS:-none}"
+            echo "- Skipped (already on Modrinth): ${SKIPPED:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
